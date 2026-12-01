@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5B2A86">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Julekalender">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Farmors Julekalender</title>
+<style>
+:root{--l:#5B2A86;--lm:#7B4DA8;--ll:#E9DDF5;--m:#2E1A47;--g:#245C3B;--r:#B3262E;--gu:#D4A72C;--cr:#FBF7EF}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--m);background:#F3EBF9 repeating-linear-gradient(90deg,transparent 0 20px,rgba(91,42,134,.06) 20px 22px);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.stop{overflow:hidden}
+.side{max-width:860px;margin:0 auto;padding:0 12px 24px}
+.krans{display:block;width:100%;height:46px}
+header{text-align:center;margin:2px 0 14px}
+h1{margin:0;font:700 clamp(1.8rem,9vw,2.8rem)/1.1 Georgia,"Times New Roman",serif;color:var(--l)}
+.under{margin:.35rem 0 0;font:italic 1.05rem Georgia,serif;color:var(--lm)}
+.advent{display:flex;justify-content:center;gap:18px;margin:10px 0 2px;padding-top:24px}
+.lys{position:relative;width:14px;height:26px;background:var(--l);border:2px solid var(--m);border-radius:3px}
+.lys::before{content:"";position:absolute;left:50%;top:-7px;width:2px;height:6px;margin-left:-1px;background:var(--m)}
+.fl{display:none;position:absolute;left:50%;bottom:calc(100% + 3px);width:15px;height:19px;margin-left:-7.5px;transform-origin:50% 100%;filter:drop-shadow(0 0 5px rgba(255,170,0,.85));animation:flim 1.6s ease-in-out infinite}
+.lys.t .fl{display:block}
+.lys:nth-child(2) .fl{animation-delay:-.4s}.lys:nth-child(3) .fl{animation-delay:-.9s}.lys:nth-child(4) .fl{animation-delay:-1.2s}
+@keyframes flim{0%,100%{transform:scale(1) rotate(-2deg)}25%{transform:scale(.93,1.08) rotate(3deg)}50%{transform:scale(1.05,.96) rotate(-2deg)}75%{transform:scale(.96,1.06) rotate(2deg)}}
+.status{display:inline-block;max-width:100%;margin:12px 0 0;padding:.6rem 1.1rem;background:#fff;border:2px solid var(--l);border-radius:18px;box-shadow:0 3px 0 var(--gu);font-size:1rem}
+.vej{margin:10px 0 0;font-size:.95rem;color:#5d4a73}
+.lyd{min-height:44px;margin:10px 0 0;padding:.5rem 1.1rem;border:2px solid var(--l);border-radius:999px;background:#fff;color:var(--l);font:700 1rem system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.testbanner{display:none;margin:8px 0 0;padding:.3rem .9rem;border-radius:999px;background:var(--m);color:var(--gu);font-size:.85rem;font-weight:700}
+
+.skab{background:var(--cr);border:7px solid var(--l);border-radius:14px;padding:8px 8px 4px;box-shadow:0 6px 0 var(--m)}
+.hylder{display:grid;gap:0 14px}
+@media(min-width:780px){.hylder{grid-template-columns:1fr 1fr}}
+.hylde{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:34px 2px 4px;margin-bottom:28px;border-bottom:12px solid var(--l)}
+.hylde::after{content:"";position:absolute;left:5%;right:5%;bottom:-25px;height:9px;background:repeating-linear-gradient(90deg,#fff 0 5px,var(--lm) 5px 10px);border-radius:0 0 6px 6px;box-shadow:0 0 0 1px var(--lm)}
+.nip{flex:none;width:52px;height:56px;margin-bottom:2px}
+.hoejre .nip{order:9}
+.dueodde{display:block;width:100%;height:68px;margin-top:6px;border-radius:0 0 8px 8px}
+
+.lage{position:relative;flex:none;width:78px;height:90px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;perspective:300px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.krop{position:absolute;left:5px;right:5px;top:20px;bottom:0;display:flex;align-items:center;justify-content:center;background:#fff;border:3px solid var(--m);border-radius:4px 4px 10px 10px;box-shadow:inset 0 -12px 0 var(--c)}
+.krop b{margin-top:-8px;font:700 1.6rem Georgia,serif;color:var(--m)}
+.laag{position:absolute;left:0;right:0;top:8px;height:18px;z-index:2;background:var(--c);border:3px solid var(--m);border-radius:9px;transform-origin:50% 100%;transition:transform .8s cubic-bezier(.3,.1,.2,1)}
+.laag::after{content:"";position:absolute;left:50%;top:-8px;width:12px;height:7px;margin-left:-6px;background:var(--m);border-radius:4px 4px 0 0}
+.aaben .laag{transform:rotateX(125deg) translateY(-2px)}
+.aaben .krop{box-shadow:inset 0 0 0 4px var(--gu),inset 0 -12px 0 var(--gu)}
+.aaben .krop b{color:var(--l)}
+.laas{display:none;position:absolute;right:9px;bottom:3px;z-index:3;width:18px;height:18px;color:#fff}
+.laast{cursor:not-allowed}
+.laast .krop,.laast .laag{filter:saturate(.3) brightness(.97)}
+.laast .laas{display:block}
+.ryst{animation:ryst .4s}
+@keyframes ryst{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.hjtag{display:none;position:absolute;top:-6px;right:-4px;z-index:4;width:28px;height:28px;color:var(--r);--hs:#2E1A47;animation:slag 1.2s ease-in-out infinite}
+@keyframes slag{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.i-dag:not(.aaben) .hjtag{display:block}
+.i-dag:not(.aaben) .krop{animation:puls 1.8s ease-in-out infinite}
+@keyframes puls{0%,100%{box-shadow:inset 0 -12px 0 var(--c),0 0 0 3px var(--gu),0 0 0 3px rgba(212,167,44,.6)}50%{box-shadow:inset 0 -12px 0 var(--c),0 0 0 3px var(--gu),0 0 0 12px rgba(212,167,44,0)}}
+.tag{display:none;position:absolute;left:50%;bottom:-7px;z-index:4;transform:translateX(-50%);padding:1px 7px;border-radius:999px;background:var(--gu);color:var(--m);font:700 10px/1.5 system-ui,sans-serif;white-space:nowrap}
+.saer:not(.aaben) .tag{display:block}
+.flamme{display:none;position:absolute;left:50%;top:-20px;z-index:4;width:20px;height:25px;margin-left:-10px;transform-origin:50% 100%;filter:drop-shadow(0 0 6px rgba(255,170,0,.9));animation:flim 1.6s ease-in-out infinite}
+.lucia:not(.aaben) .flamme{display:block}
+.lucia .laag{background:#F2B544}.sol .laag{background:#F2B544}.lille .laag{background:var(--g)}
+.jul .laag{background:linear-gradient(#F4DC8A,#C89A1C)}
+.jul:not(.aaben) .krop{box-shadow:inset 0 -12px 0 var(--gu),0 0 0 3px var(--gu)}
+body.lucia::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;pointer-events:none;background:radial-gradient(ellipse at 50% 70%,rgba(255,170,60,.3),rgba(30,16,60,.62) 55%,rgba(14,6,34,.9));animation:flim2 2.6s ease-in-out infinite}
+@keyframes flim2{0%,100%{opacity:.8}30%{opacity:1}55%{opacity:.7}80%{opacity:.95}}
+
+footer{padding:18px 8px 6px;text-align:center;color:#5d4a73}
+footer a{color:var(--l)}
+.nulstil{display:none;margin-top:8px}.test .nulstil{display:block}
+
+.lb{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(30,16,60,.7);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.lb.vis{opacity:1;visibility:visible}
+.lb-kort{display:flex;flex-direction:column;width:100%;max-width:1000px;max-height:100%;background:#fff;border:4px solid var(--l);border-radius:14px;overflow:hidden}
+.lb-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 6px 16px;background:var(--ll);border-bottom:2px solid var(--l)}
+.lb-top h2{margin:0;font:700 1.35rem Georgia,serif;color:var(--l)}
+.lb-luk{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:var(--l);color:#fff;font-size:2rem;line-height:1;cursor:pointer;touch-action:manipulation}
+.lb-krop{flex:1;min-height:0;overflow:auto;padding:12px;text-align:center;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.lb-krop img{display:none;max-width:100%;height:auto;border-radius:6px}
+.hilsen{margin:0 0 12px;padding:12px 14px;border:2px solid var(--gu);border-radius:12px;background:#FFF8E1;color:var(--m);font:700 1.15rem/1.3 Georgia,serif}
+.fejl{display:none;margin:14px auto;max-width:520px;padding:16px;border:2px dashed var(--lm);border-radius:12px;background:var(--cr);line-height:1.5}
+.fejl code{display:inline-block;margin-top:6px;padding:2px 8px;background:#fff;border:1px solid #ccc;border-radius:6px;word-break:break-all}
+@media(prefers-reduced-motion:reduce){.laag,.lb,.lb-kort{transition:none}.fl,.flamme,.hjtag,.ryst,.i-dag:not(.aaben) .krop,body.lucia::after{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="stjerne" viewBox="0 0 24 24"><polygon points="12,1 14.7,8.3 22.5,8.6 16.4,13.4 18.5,20.9 12,16.6 5.5,20.9 7.6,13.4 1.5,8.6 9.3,8.3" fill="#D4A72C" stroke="#2E1A47" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+<symbol id="laas" viewBox="0 0 24 24"><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="2" fill="currentColor" stroke="#2E1A47" stroke-width="1"/></symbol>
+<symbol id="flamme" viewBox="0 0 24 30"><path d="M12 1C13 6 20 10 20 18c0 6-3.5 11-8 11s-8-5-8-11c0-5 4-7 5-12 1.5 2 2.5 1 3-5z" fill="#FFB300" stroke="#2E1A47" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 15c1.6 2.6 4 4.2 4 7.5 0 3-1.8 4.7-4 4.7s-4-1.7-4-4.7c0-3.2 3-4.6 4-7.5z" fill="#FFF3B0"/></symbol>
+<symbol id="hjerte" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor" style="stroke:var(--hs,none);stroke-width:1.2;stroke-linejoin:round"/></symbol>
+<symbol id="kirke" viewBox="0 0 60 60"><g stroke="#2E1A47" stroke-width="2" stroke-linejoin="round"><path d="M13 55V27h34v28z" fill="#fff"/><path d="M8 28 30 6l22 22z" fill="#B3262E"/><path d="M26 55V44a4 4 0 0 1 8 0v11z" fill="#5B2A86"/><path d="M21 55V31M39 55V31" fill="none"/></g></symbol>
+<symbol id="solur" viewBox="0 0 60 60"><g stroke="#2E1A47" stroke-width="2" stroke-linejoin="round"><path d="M15 55h30l-5-16H20z" fill="#D9CCE8"/><ellipse cx="30" cy="38" rx="22" ry="7" fill="#fff"/><path d="M30 38 40 12H30z" fill="#D4A72C"/><path d="M14 38h4M42 38h4" fill="none"/></g></symbol>
+<symbol id="roegeri" viewBox="0 0 60 60"><g stroke="#2E1A47" stroke-width="2" stroke-linejoin="round"><path d="M10 55V31l20-16 20 16v24z" fill="#fff"/><path d="M6 33 30 12l24 21" fill="none" stroke="#B3262E" stroke-width="4"/><path d="M38 24V10h6v20z" fill="#8A5A3C"/><path d="M41 8c-3-3 3-4 0-7" fill="none" stroke-width="1.5"/><path d="M24 55V42h12v13z" fill="#5B2A86"/></g></symbol>
+<symbol id="skilt" viewBox="0 0 60 60"><g stroke="#2E1A47" stroke-width="2" stroke-linejoin="round"><path d="M16 4v16M44 4v16" fill="none"/><rect x="4" y="20" width="52" height="24" rx="4" fill="#5B2A86"/><text x="30" y="36" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" stroke="none" font-family="Georgia,serif">BORNHOLM</text><path d="M9 25h42" stroke="#fff" stroke-dasharray="2 2" stroke-width="1" fill="none"/></g></symbol>
+<symbol id="potte" viewBox="0 0 60 60"><g stroke="#2E1A47" stroke-width="2" stroke-linejoin="round"><path d="M30 38V20M22 38l-6-14M38 38l6-14" fill="none" stroke="#245C3B"/><circle cx="30" cy="16" r="7" fill="#F4B6D2"/><circle cx="15" cy="22" r="6" fill="#fff"/><circle cx="45" cy="22" r="6" fill="#D4A72C"/><circle cx="30" cy="16" r="2.5" fill="#D4A72C" stroke="none"/><path d="M16 38h28l-4 17H20z" fill="#B3262E"/><path d="M14 38h32" stroke-width="4"/></g></symbol>
+<symbol id="vase" viewBox="0 0 60 60"><g stroke="#2E1A47" stroke-width="2" stroke-linejoin="round"><path d="M30 34V12M26 34 18 18M34 34l8-16" fill="none" stroke="#245C3B"/><circle cx="30" cy="10" r="6" fill="#fff"/><circle cx="17" cy="16" r="6" fill="#E9A3C8"/><circle cx="43" cy="16" r="6" fill="#B79AD6"/><path d="M24 34h12c6 4 6 14 2 21H22c-4-7-4-17 2-21z" fill="#7B4DA8"/><path d="M24 44h12" stroke="#fff" fill="none"/></g></symbol>
+<symbol id="kop" viewBox="0 0 60 60"><g stroke="#2E1A47" stroke-width="2" stroke-linejoin="round"><path d="M12 28h30v10c0 8-6 13-15 13s-15-5-15-13z" fill="#fff"/><path d="M42 31h5a5 5 0 0 1 0 10h-6" fill="none"/><ellipse cx="28" cy="53" rx="20" ry="4" fill="#E9DDF5"/><path d="M12 33h30" stroke="#5B2A86" stroke-width="4"/><path d="M27 46c-5-3-5-7-1-7 2 0 3 2 3 2s1-2 3-2c4 0 4 4-1 7z" fill="#B3262E" stroke-width="1.5"/><path d="M22 22c-2-3 2-4 0-7M31 22c-2-3 2-4 0-7" fill="none" stroke-width="1.5"/></g></symbol>
+<symbol id="kurv" viewBox="0 0 60 60"><g stroke="#2E1A47" stroke-width="2" stroke-linejoin="round"><path d="M12 30c0-22 36-22 36 0" fill="none"/><path d="M8 32h44l-5 22H13z" fill="#C79A5B"/><path d="M12 40h36M14 47h32" fill="none"/><path d="M20 32l-4-10 8 4 6-12 6 12 8-4-4 10z" fill="#245C3B"/><circle cx="30" cy="26" r="4.5" fill="#B3262E"/></g></symbol>
+</svg>
+
+<div class="side">
+<svg class="krans" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8Q50 40 100 8T200 8T300 8T400 8" fill="none" stroke="#245C3B" stroke-width="7"/><path d="M0 8Q50 40 100 8T200 8T300 8T400 8" fill="none" stroke="#2F7A4D" stroke-width="2" stroke-dasharray="3 5"/><g fill="#B3262E" stroke="#2E1A47"><circle cx="50" cy="27" r="5"/><circle cx="150" cy="27" r="5"/><circle cx="250" cy="27" r="5"/><circle cx="350" cy="27" r="5"/></g><g fill="#D4A72C" stroke="#2E1A47"><circle cx="100" cy="9" r="5"/><circle cx="200" cy="9" r="5"/><circle cx="300" cy="9" r="5"/></g></svg>
+<header>
+<h1>Farmors Julekalender</h1>
+<p class="under">Genbrugsbutikkens julehylde &ndash; ét byggestep om dagen</p>
+<div id="advent" class="advent" role="img" aria-label="Adventskrans"></div>
+<div id="testbanner" class="testbanner"></div><br>
+<p id="status" class="status" aria-live="polite"></p><br>
+<button type="button" id="lydknap" class="lyd">Lyd og julemusik: til</button>
+<p class="vej">Tryk på en oplåst låge for at åbne den. Åbnede låger kan altid ses igen.</p>
+</header>
+<main class="skab"><div id="hylder" class="hylder"></div>
+<svg class="dueodde" viewBox="0 0 400 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="68" fill="#A9CBE2"/><path d="M0 18q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v14H0z" fill="#C9E0EF"/><path d="M0 34q60-14 120-2t130 0 150 8v28H0z" fill="#FFFDF7"/><path d="M0 52q70-10 140 0t140-2 120 4v14H0z" fill="#F3EBDD"/><text x="200" y="58" text-anchor="middle" font-size="11" font-style="italic" fill="#7B4DA8" font-family="Georgia,serif">Dueodde</text></svg>
+</main>
+<footer>God jul, farmor!<div class="nulstil"><a href="#" id="nulstil">Nulstil</a></div></footer>
+</div>
+
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-labelledby="lbTitel" aria-hidden="true">
+<div class="lb-kort"><div class="lb-top"><h2 id="lbTitel">Dag 1 af 24</h2><button type="button" class="lb-luk" id="lbLuk" aria-label="Luk">&times;</button></div>
+<div class="lb-krop" id="lbKrop"><div class="hilsen" id="lbHilsen" hidden></div><div id="lbHenter">Henter billedet …</div><img id="lbBillede" alt=""><div class="fejl" id="lbFejl"></div></div></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  function $(i) { return document.getElementById(i); }
+  var AAR = 2026, ANTAL = 24, BS = 'files/images/dag-', ENDS = ['png', 'jpg', 'jpeg', 'webp'], NOEGLE = 'farmor-julekalender-' + AAR;
+  var MD = ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+  var FARVER = ['#5B2A86','#245C3B','#B3262E','#7B4DA8','#1F5A7A','#8A4B2A'];
+  var NIPS = ['skilt','potte','kirke','kop','roegeri','vase','solur','kurv'];
+
+  /* ===== Særlige dage (samme mekanisme som i fars kalender) ===== */
+  var SAERDAGE = { 13: ['lucia', 'Luciadag'], 21: ['sol', 'Solhverv'], 23: ['lille', 'Lillejuleaften'], 24: ['jul', 'Juleaften'] };
+  var SAERLIGE = {
+    6: 'I dag er det 2. søndag i advent.',
+    13: 'I dag er det Luciadag og 3. søndag i advent.',
+    20: 'I dag er det 4. søndag i advent.',
+    21: 'I dag er det vintersolhverv – årets korteste dag.',
+    23: 'I dag er det Lillejuleaften.',
+    24: 'Det er juleaften!'
+  };
+  var HILSNER = {
+    13: 'Glædelig Luciadag – tænd et lys, mens du bygger.',
+    21: 'Årets korteste dag. Fra i dag bliver dagene lysere igen.',
+    24: 'Glædelig jul, farmor!'
+  };
+  var ADVENT = [new Date(AAR, 10, 29), new Date(AAR, 11, 6), new Date(AAR, 11, 13), new Date(AAR, 11, 20)];
+
+  /* ===== Test-tilstand: ?test=1 alle låger, ?test=N dag N, ?test=0 før 1. dec, ?test=25 efter jul ===== */
+  var params = new URLSearchParams(window.location.search);
+  var testTilstand = params.has('test'), tv = (params.get('test') || '').trim().toLowerCase();
+  var simDag = null, alleTest = false;
+  if (testTilstand) {
+    var mm = /^dag\s*(\d+)$/.exec(tv);
+    if (mm) { simDag = +mm[1]; }
+    else if (/^\d+$/.test(tv)) { if (+tv === 1) { alleTest = true; } else { simDag = +tv; } }
+    else { alleTest = true; }
+  }
+  var rolig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var aabnede = {};
+
+  function indlaes() {
+    if (testTilstand) { return {}; }
+    try {
+      var l = JSON.parse(window.localStorage.getItem(NOEGLE) || '[]'), ud = {};
+      if (Array.isArray(l)) { l.forEach(function (n) { if (n >= 1 && n <= ANTAL && n % 1 === 0) { ud[n] = true; } }); }
+      return ud;
+    } catch (e) { return {}; }
+  }
+  function gem() {
+    if (testTilstand) { return; }
+    try { window.localStorage.setItem(NOEGLE, JSON.stringify(Object.keys(aabnede).map(Number).sort(function (a, b) { return a - b; }))); } catch (e) { /* ignorér */ }
+  }
+
+  /* ===== Dato (browserens lokale tid) ===== */
+  function nu() {
+    if (simDag === null) { return new Date(); }
+    if (simDag === 0) { return new Date(AAR, 10, 20); }
+    return new Date(AAR, 11, Math.min(simDag, 26));
+  }
+  function beregn() {
+    var d = nu(), y = d.getFullYear(), mo = d.getMonth(), dd = d.getDate();
+    var r = { dato: dd + '. ' + MD[mo], fase: '', oplaast: 0, idag: null, dageTil: 0 };
+    if (alleTest) { r.fase = 'alle'; r.oplaast = ANTAL; return r; }
+    if (y < AAR || (y === AAR && mo < 11)) {
+      r.fase = 'foer'; r.dageTil = Math.round((Date.UTC(AAR, 11, 1) - Date.UTC(y, mo, dd)) / 86400000);
+    } else if (y === AAR && mo === 11 && dd <= 24) { r.fase = 'jul'; r.oplaast = dd; r.idag = dd; }
+    else { r.fase = 'efter'; r.oplaast = ANTAL; }
+    return r;
+  }
+  var info = beregn(), knap = {};
+
+  /* ===== Byg hylderne ===== */
+  function lav(nr) {
+    var b = document.createElement('button'), sd = SAERDAGE[nr];
+    b.type = 'button'; b.className = 'lage' + (sd ? ' saer ' + sd[0] : '');
+    b.style.setProperty('--c', FARVER[(nr * 5) % 6]);
+    b.innerHTML = '<span class="laag"></span><span class="krop"><b>' + nr + '</b></span>' +
+      '<svg class="laas" viewBox="0 0 24 24" aria-hidden="true"><use href="#laas"/></svg>' +
+      '<svg class="flamme" viewBox="0 0 24 30" aria-hidden="true"><use href="#flamme"/></svg>' +
+      '<svg class="hjtag" viewBox="0 0 24 24" aria-hidden="true"><use href="#hjerte"/></svg>' +
+      '<span class="tag">' + (sd ? sd[1] : '') + '</span>';
+    b.addEventListener('click', function () { klik(nr, b); });
+    knap[nr] = b; return b;
+  }
+  for (var s = 0; s < 8; s++) {
+    var h = document.createElement('div');
+    h.className = 'hylde' + (s % 2 ? ' hoejre' : '');
+    h.innerHTML = '<svg class="nip" viewBox="0 0 60 60" aria-hidden="true"><use href="#' + NIPS[s] + '"/></svg>';
+    for (var k = 1; k <= 3; k++) { h.appendChild(lav(s * 3 + k)); }
+    $('hylder').appendChild(h);
+  }
+  var el = $('advent');
+  el.innerHTML = '<span class="lys"><svg class="fl" viewBox="0 0 24 30" aria-hidden="true"><use href="#flamme"/></svg></span>'.repeat(4);
+
+  function tilst(nr) { return aabnede[nr] ? 'aaben' : (nr <= info.oplaast ? 'klar' : 'laast'); }
+
+  function advent() {
+    var d = nu(), dag = new Date(d.getFullYear(), d.getMonth(), d.getDate()), n = 0;
+    ADVENT.forEach(function (a) { if (dag >= a) { n++; } });
+    if (alleTest) { n = 4; }
+    for (var i = 0; i < el.children.length; i++) { el.children[i].classList.toggle('t', i < n); }
+    el.setAttribute('aria-label', 'Adventskrans: ' + n + ' lys tændt');
+  }
+  function status() {
+    advent();
+    var t = '', n = info.idag;
+    if (info.fase === 'foer') {
+      t = info.dageTil === 1 ? 'Alle låger er låst. I morgen, 1. december, kan den første låge åbnes.'
+        : 'Alle låger er låst. Der er ' + info.dageTil + ' dage til 1. december, hvor den første låge kan åbnes.';
+      var d0 = nu();
+      if (d0.getMonth() === 10 && d0.getDate() === 29) { t = 'I dag er det 1. søndag i advent. ' + t; }
+    } else if (info.fase === 'jul') {
+      t = 'I dag, ' + info.dato + ', er låge ' + n + (aabnede[n] ? ' åbnet.' : ' klar til at åbne.');
+      if (SAERLIGE[n]) { t += ' ' + SAERLIGE[n]; }
+      if (aabnede[n] && n < ANTAL) { t += ' I morgen venter låge ' + (n + 1) + '.'; }
+      var m = 0; for (var i = 1; i < n; i++) { if (!aabnede[i]) { m++; } }
+      if (m) { t += ' Du har ' + m + (m === 1 ? ' tidligere låge' : ' tidligere låger') + ' til gode.'; }
+    } else if (info.fase === 'efter') { t = 'Julekalenderen er slut, og alle 24 låger er låst op. God jul!'; }
+    else { t = 'Alle 24 låger er låst op'; }
+    $('status').textContent = t;
+    if (testTilstand) {
+      var b = $('testbanner');
+      b.textContent = 'Testtilstand · intet gemmes i browseren'; b.style.display = 'inline-block';
+      document.body.classList.add('test');
+    }
+  }
+  function render() {
+    for (var nr = 1; nr <= ANTAL; nr++) {
+      var b = knap[nr], st = tilst(nr);
+      b.classList.toggle('laast', st === 'laast'); b.classList.toggle('aaben', st === 'aaben'); b.classList.toggle('i-dag', nr === info.idag);
+      b.setAttribute('aria-label', 'Låge ' + nr + (st === 'laast' ? ', låst. Kan åbnes ' + nr + '. december' : st === 'aaben' ? ', åbnet. Tryk for at se billedet igen' : (nr === info.idag ? ', dagens låge, klar til at åbne' : ', klar til at åbne')));
+    }
+    status();
+  }
+
+  /* ===== Lyd og julemusik (laves i browseren, ingen filer) ===== */
+  var lydTil = true, ac = null, mg = null, musTimer = null, musOn = false, musStartet = false;
+  try { if (!testTilstand && window.localStorage.getItem('farmor-lyd') === 'fra') { lydTil = false; } } catch (e) { /* ignorér */ }
+  function hentAc() {
+    if (!lydTil) { return null; }
+    try {
+      if (!ac) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) { return null; } ac = new AC(); }
+      if (ac.state !== 'running') { ac.resume(); }
+      return ac;
+    } catch (e) { return null; }
+  }
+  function klokke(c, out, f, t, d, v) {
+    [[f, v], [f * 2.01, v * 0.25]].forEach(function (p) {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = p[0];
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(p[1], t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.05);
+    });
+  }
+  function aabneLyd(nr) {
+    var c = hentAc(); if (!c) { return; }
+    try {
+      var t = c.currentTime + 0.02, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(120, t); o.frequency.linearRampToValueAtTime(230, t + 0.45);
+      f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 3;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(f); f.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.55);
+      (nr === ANTAL ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [659.25, 783.99, 1046.5]).forEach(function (hz, i) { klokke(c, c.destination, hz, t + 0.4 + i * 0.1, nr === ANTAL ? 1.6 : 0.9, 0.13); });
+    } catch (e) { /* ignorér */ }
+  }
+  function afvisLyd() {
+    var c = hentAc(); if (!c) { return; }
+    try {
+      var t = c.currentTime + 0.01;
+      [[200, 0], [150, 0.14]].forEach(function (p) {
+        var s = t + p[1], o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(p[0], s); f.type = 'lowpass'; f.frequency.value = 900;
+        g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.06, s + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.13);
+        o.connect(f); f.connect(g); g.connect(c.destination); o.start(s); o.stop(s + 0.15);
+      });
+    } catch (e) { /* ignorér */ }
+  }
+  /* "Glade jul" / "Stille nat" (gammel folkemelodi), spillet som et spilledåse-agtigt, stille tæppe */
+  var MEL = [[67,3],[69,1],[67,2],[64,6],[67,3],[69,1],[67,2],[64,6],[74,4],[74,2],[71,6],[72,4],[72,2],[67,6],[69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],[69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],[74,4],[74,2],[77,3],[74,1],[71,2],[72,6],[76,6],[72,3],[67,1],[64,2],[67,3],[65,1],[62,2],[60,6]];
+  function spilMusik() {
+    var c = hentAc(); if (!c || musOn) { return; }
+    musOn = true; mg = c.createGain(); mg.gain.value = 0.55; mg.connect(c.destination);
+    var t = c.currentTime + 0.3, u = 0.36, out = mg;
+    MEL.forEach(function (n) { klokke(c, out, 440 * Math.pow(2, (n[0] - 69) / 12), t, Math.min(n[1] * u + 0.9, 2.4), 0.08); t += n[1] * u; });
+    musTimer = setTimeout(function () { musOn = false; if (lydTil) { spilMusik(); } }, (t - c.currentTime + 2.5) * 1000);
+  }
+  function stopMusik() {
+    clearTimeout(musTimer); musOn = false;
+    if (mg && ac) { try { mg.gain.setTargetAtTime(0, ac.currentTime, 0.05); } catch (e) { /* ignorér */ } }
+    mg = null;
+  }
+  function lydTekst() { $('lydknap').textContent = 'Lyd og julemusik: ' + (lydTil ? 'til' : 'fra'); }
+  lydTekst();
+  $('lydknap').addEventListener('click', function () {
+    lydTil = !lydTil; lydTekst(); musStartet = true;
+    try { if (!testTilstand) { window.localStorage.setItem('farmor-lyd', lydTil ? 'til' : 'fra'); } } catch (e) { /* ignorér */ }
+    if (lydTil) { spilMusik(); } else { stopMusik(); }
+  });
+  /* musikken starter ved første tryk (browsere kræver et tryk) */
+  document.addEventListener('pointerdown', function f() {
+    document.removeEventListener('pointerdown', f);
+    if (!musStartet && lydTil) { musStartet = true; spilMusik(); }
+  });
+
+  /* ===== Effekt ved åbning af særlige låger ===== */
+  var luciaT = null;
+  function aabnEffekt(nr) {
+    if (nr === 13) {
+      document.body.classList.add('lucia'); clearTimeout(luciaT);
+      luciaT = setTimeout(function () { document.body.classList.remove('lucia'); }, 9000);
+    }
+  }
+
+  /* ===== Åbn låge ===== */
+  function klik(nr, b) {
+    var st = tilst(nr);
+    if (st === 'laast') {
+      afvisLyd(); b.classList.remove('ryst'); void b.offsetWidth; b.classList.add('ryst');
+      setTimeout(function () { b.classList.remove('ryst'); }, 450); return;
+    }
+    if (st === 'aaben') { vis(nr, b); return; }
+    if (b.dataset.arbejder) { return; }
+    b.dataset.arbejder = '1'; b.classList.add('aaben');
+    aabneLyd(nr); aabnEffekt(nr);
+    aabnede[nr] = true; gem(); status();
+    b.setAttribute('aria-label', 'Låge ' + nr + ', åbnet. Tryk for at se billedet igen');
+    setTimeout(function () { delete b.dataset.arbejder; vis(nr, b); }, rolig ? 30 : 800);
+  }
+
+  /* ===== Lightbox ===== */
+  var lb = $('lb'), bill = $('lbBillede'), lbTrig = null, tok = 0;
+  function nn(n) { return (n < 10 ? '0' : '') + n; }
+  function proev(base) {
+    return new Promise(function (res) {
+      var i = 0;
+      (function nxt() {
+        if (i >= ENDS.length) { res(null); return; }
+        var u = base + '.' + ENDS[i++], im = new Image();
+        im.onload = function () { res(u); }; im.onerror = nxt; im.src = u;
+      })();
+    });
+  }
+  function vis(nr, trig) {
+    var t = ++tok; lbTrig = trig || lbTrig;
+    $('lbTitel').textContent = 'Dag ' + nr + ' af ' + ANTAL;
+    $('lbHilsen').textContent = HILSNER[nr] || ''; $('lbHilsen').hidden = !HILSNER[nr];
+    bill.style.display = 'none'; bill.removeAttribute('src'); $('lbFejl').style.display = 'none';
+    $('lbHenter').style.display = 'block'; $('lbKrop').scrollTop = 0;
+    lb.classList.add('vis'); lb.setAttribute('aria-hidden', 'false'); document.body.classList.add('stop'); $('lbLuk').focus();
+    proev(BS + nn(nr)).then(function (u) {
+      if (t !== tok) { return; }
+      $('lbHenter').style.display = 'none';
+      if (u) { bill.alt = 'Byggestep for dag ' + nr; bill.src = u; bill.style.display = 'inline-block'; }
+      else {
+        var f = $('lbFejl');
+        f.innerHTML = 'Hov, dagens byggebillede er ikke lagt op endnu.<br>Siden leder efter filen:<br><code></code>';
+        f.querySelector('code').textContent = BS + nn(nr) + '.png'; f.style.display = 'block';
+      }
+    });
+  }
+  function luk() {
+    if (!lb.classList.contains('vis')) { return; }
+    tok++; lb.classList.remove('vis'); lb.setAttribute('aria-hidden', 'true'); document.body.classList.remove('stop');
+    if (lbTrig) { lbTrig.focus(); }
+  }
+  $('lbLuk').addEventListener('click', luk);
+  lb.addEventListener('click', function (e) { if (e.target === lb) { luk(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Esc') { luk(); } });
+
+  /* ===== Nulstil (kun i test-tilstand) ===== */
+  $('nulstil').addEventListener('click', function (e) {
+    e.preventDefault();
+    if (!window.confirm('Nulstil testen? Dette sletter også gemt fremdrift i denne browser.')) { return; }
+    try { window.localStorage.removeItem(NOEGLE); } catch (err) { /* ignorér */ }
+    aabnede = {}; luk(); render();
+  });
+
+  /* ===== Start ===== */
+  aabnede = indlaes(); render();
+  function nogle() { var r = beregn(); return r.fase + ':' + r.oplaast + ':' + r.dageTil; }
+  var sidste = nogle();
+  function tjek() { var k = nogle(); if (k !== sidste) { sidste = k; info = beregn(); render(); } }
+  setInterval(tjek, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { tjek(); } });
+})();
+</script>
+</body>
+</html>
